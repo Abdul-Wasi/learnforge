@@ -136,8 +136,8 @@ def run_quiz(module: Module, read: Callable[[str], str], say: Callable[[str], No
 def chat(
     claude: Claude,
     module: Module,
-    read: Callable[[str], str] = input,
-    say: Callable[[str], None] = print,
+    read: Callable[[str], str],
+    say: Callable[[str], None],
 ) -> None:
     tutor = Tutor(claude, module)
     say(f"\n{module.lesson.title}\n{WELCOME}")

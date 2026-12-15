@@ -6,12 +6,12 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 
-def setup_logging(log_dir: str | Path = "logs", verbose: bool = False) -> None:
+def setup_logging(log_dir: str | Path = "logs", screen_level: int = logging.INFO) -> None:
     log_dir = Path(log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
 
     screen = logging.StreamHandler(sys.stderr)
-    screen.setLevel(logging.DEBUG if verbose else logging.INFO)
+    screen.setLevel(screen_level)
     screen.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
 
     file = RotatingFileHandler(
