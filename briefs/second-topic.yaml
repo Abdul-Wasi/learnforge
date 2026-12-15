@@ -1,0 +1,10 @@
+topic: How a website loads, for beginners
+audience: Adults who use the web every day but have no technical background
+objectives:
+  - Describe what happens, in order, between typing a web address and seeing the page
+  - Explain in simple words what a browser, a server and DNS each do
+  - Name two common reasons a page loads slowly and one thing to try for each
+
+# Optional: the highest US school grade the lesson should read at.
+# Leave it out and the planner picks one to suit the audience.
+max_reading_grade: 8

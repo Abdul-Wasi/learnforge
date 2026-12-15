@@ -1,0 +1,11 @@
+topic: Introduction to Excel for new office staff
+audience: Adults who are new to office work, with no Excel experience
+objectives:
+  - Enter data in a worksheet and format it so it is easy to read
+  - Use the SUM and AVERAGE functions to work out totals and averages
+  - Make a simple column chart from a small table of data
+
+# Optional: the lowest and highest US school grade the lesson should read at.
+# Leave them out and the planner picks a highest grade to suit the audience.
+min_reading_grade: 5
+max_reading_grade: 8
