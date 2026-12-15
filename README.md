@@ -94,6 +94,10 @@ real figures and saves them in `run_report.json`.
 
 With `CLAUDE_BACKEND=claude-code` the Claude steps show as $0 because they use your plan.
 
+**Measured once** (15 December 2026, `claude-code`, Opus 5.5, the example brief, one revision): 123
+seconds in total. Planner 10 s, writer 51 s, review 20 s, revision 25 s, second review 12 s, audio 5 s.
+The 892-character summary costs $0.07 at list price. Tutor replies took 4 to 5 seconds.
+
 Rate-limit waits add time. An answer that breaks the data rules is asked for again, which adds one
 more call. ElevenLabs plans with included credits may cost less. To spend less on Claude, set
 `ANTHROPIC_MODEL=claude-sonnet-5-5` in `.env`; it costs half as much per token.
