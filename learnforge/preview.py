@@ -11,7 +11,7 @@ from .models import MCQ, Module
 _markdown = MarkdownIt("commonmark", {"html": False}).enable("table").disable("image")
 
 _STYLE = """
-:root { --ink:#1d2430; --soft:#5b6575; --line:#d9dee6; --page:#f6f7f9; --card:#fff;
+:root { color-scheme:light dark; --ink:#1d2430; --soft:#5b6575; --line:#d9dee6; --page:#f6f7f9; --card:#fff;
   --accent:#1f5fbf; --good:#17693a; --bad:#a92a2a; --warn:#fff3d6; }
 @media (prefers-color-scheme: dark) { :root { --ink:#e8ebf0; --soft:#a5afbe; --line:#39414e;
   --page:#14181f; --card:#1d232c; --accent:#8ab6ff; --good:#7bd6a0; --bad:#ff9c9c; --warn:#4a3b12; } }
