@@ -88,7 +88,7 @@ def test_brief_saves_a_usable_draft_and_stops(world, capsys):
     world["claude"] = [DRAFT]
     assert main(["brief", "giving change"]) == OK
     path = Path("briefs/giving-change.yaml")
-    assert load_brief(path).model_dump() == DRAFT
+    assert load_brief(path) == Brief(**DRAFT)
     assert len(world["calls"]) == 1 and not Path("output").exists()
     assert "Nothing has been built yet" in capsys.readouterr().out
 

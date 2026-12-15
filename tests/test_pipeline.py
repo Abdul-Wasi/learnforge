@@ -3,7 +3,7 @@ import copy
 import pytest
 from pydantic import ValidationError
 
-from learnforge.models import Lesson, Outline, Review
+from learnforge.models import Brief, Lesson, Outline, Review
 from learnforge.pipeline import create_lesson, decide
 from learnforge.readability import count_syllables, grade_level
 
@@ -73,6 +73,29 @@ def test_brief_grade_beats_planner_grade(fake_claude, brief, outline_json, lesso
 def test_any_single_failure_fails_and_always_gives_a_fix(review_json, kwargs):
     record = decide(Review(**review_json(**kwargs)), 1, 5.0, 8)
     assert not record.passed and record.fixes
+
+
+def test_too_easy_fails_only_when_the_brief_sets_a_minimum(review_json):
+    review = Review(**review_json())
+    assert decide(review, 1, 2.5, 8).passed
+    record = decide(review, 1, 2.5, 8, floor=5)
+    assert not record.passed and "aim for 5 to 8" in record.fixes[0]
+    assert decide(review, 1, 4.2, 8, floor=5).passed  # within one grade is close enough
+
+
+def test_minimum_grade_reaches_writer_and_reviewer(
+    fake_claude, brief, outline_json, lesson_json, review_json
+):
+    gentle = brief.model_copy(update={"min_reading_grade": 1})
+    fake = fake_claude(outline_json, lesson_json, review_json())
+    create_lesson(fake.claude, gentle)
+    assert "1 to 8" in fake.requests[1]["messages"][0]["content"]
+    assert "1 to 8" in fake.requests[2]["messages"][0]["content"]
+
+
+def test_minimum_grade_cannot_be_above_the_maximum(brief):
+    with pytest.raises(ValidationError, match="cannot be above"):
+        Brief(**{**brief.model_dump(), "min_reading_grade": 9})
 
 
 def test_outline_must_cover_every_objective(outline_json):

@@ -21,6 +21,8 @@ is written.
   you could check, such as name, explain, calculate or make, and builds on the one before. Avoid
   "understand" and "know".
 - max_reading_grade: the highest US school grade that is comfortable for this audience.
+- min_reading_grade: for adults, three below the maximum, so the lesson does not talk down to them.
+  For children, null.
 """
 
 PLANNER = """\
@@ -39,8 +41,9 @@ Lesson: 600 to 900 words in total. Keep to the outline's sections and objective 
 Markdown in body_markdown, but no headings and no raw HTML. Define new terms when they first
 appear. Use concrete examples. If a fact is uncertain or disputed, say so or leave it out.
 
-Reading level: the lesson must score at or below the given US school grade on Flesch-Kincaid.
-Short sentences and everyday words are what lower the score.
+Reading level: the lesson must score within the given US school grades on Flesch-Kincaid. Short
+sentences and everyday words lower the score. If there is a minimum, reach it by joining related
+short sentences and explaining the reasons behind things, never by padding or harder words.
 
 audio_summary: 120 to 180 words of plain spoken English that stand alone when heard. No Markdown,
 symbols or abbreviations that a voice would stumble on.
@@ -62,10 +65,12 @@ what the writer probably meant.
 Check that:
 1. Each objective is really taught: a learner could do what it says after reading. A passing mention
    is not coverage. Quote or point to the evidence.
-2. The reading level suits the audience. You are given a measured Flesch-Kincaid grade and the limit.
+2. The reading level suits the audience. You are given a measured Flesch-Kincaid grade and the target.
    Also judge unexplained terms and assumed knowledge, which the measurement cannot see.
 3. The facts are right.
 4. Each question has exactly one right option, the marked one, and can be answered from the lesson.
+5. The numbers agree. Work through every number in order and redo each calculation. When the learner
+   is told to change a value, carry the new value forward and check every later statement against it.
 
 Verdict is "fail" if any check fails, otherwise "pass". Do not fail a lesson over taste. For each
 problem, write one fix naming the place and the change needed. Leave fixes empty on a pass.
@@ -81,6 +86,10 @@ def _brief_text(brief: Brief) -> str:
     return f"Topic: {brief.topic}\nAudience: {brief.audience}\nObjectives:\n{objectives}"
 
 
+def _grade_text(minimum: int | None, maximum: int) -> str:
+    return f"at most {maximum}" if minimum is None else f"{minimum} to {maximum}"
+
+
 def _user(text: str) -> list[dict]:
     return [{"role": "user", "content": text}]
 
@@ -93,6 +102,8 @@ def plan(claude: CheckedClaude, brief: Brief) -> Outline:
     outline = claude.ask("Planner", PLANNER, _user(_brief_text(brief)), Outline, effort="medium")
     if brief.max_reading_grade is not None:
         outline.max_reading_grade = brief.max_reading_grade
+    elif brief.min_reading_grade is not None:
+        outline.max_reading_grade = max(outline.max_reading_grade, brief.min_reading_grade)
     return outline
 
 
@@ -104,7 +115,8 @@ def write(
     fixes: list[str] | None = None,
 ) -> Lesson:
     prompt = (
-        f"{_brief_text(brief)}\n\nReading grade limit: {outline.max_reading_grade}\n\n"
+        f"{_brief_text(brief)}\n\n"
+        f"Reading grade: {_grade_text(brief.min_reading_grade, outline.max_reading_grade)}\n\n"
         f"<outline>\n{_as_json(outline)}\n</outline>"
     )
     if draft is None:
@@ -124,7 +136,8 @@ def review(
 ) -> Review:
     prompt = (
         f"{_brief_text(brief)}\n\n"
-        f"Measured reading grade: {measured_grade}. Limit: {max_grade}.\n\n"
+        f"Measured reading grade: {measured_grade}. "
+        f"Target: {_grade_text(brief.min_reading_grade, max_grade)}.\n\n"
         f"<lesson>\n{_as_json(lesson)}\n</lesson>"
     )
     return claude.ask("Reviewer", REVIEWER, _user(prompt), Review, effort="high")

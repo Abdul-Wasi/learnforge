@@ -72,6 +72,7 @@ objectives:            # exactly three
   - Explain in simple words how a plant turns light into food
   - Describe why photosynthesis matters to animals and people
 max_reading_grade: 7   # optional US school grade; the planner picks one if you leave it out
+min_reading_grade: 4   # optional; stops lessons for adults from reading too simply
 ```
 
 ### What you get
@@ -118,7 +119,7 @@ more call. ElevenLabs plans with included credits may cost less. To spend less o
   (`MAX_RETRIES`), waiting as long as the service asks. Problems that retrying cannot fix, such as a
   wrong key, stop at once with a plain message.
 - **Two judges:** Claude reviews the draft, and code checks the measured reading grade and that all
-  three objectives are covered. Either can fail a lesson.
+  three objectives are covered. Either can fail a lesson. Grades may miss the target by one.
 - **Honest failures:** a lesson that still fails after 2 revisions is saved, but marked "needs human
   review" in every file.
 - **Nothing lost:** the lesson is saved before the audio step. If ElevenLabs fails, run
@@ -133,10 +134,14 @@ Exit codes for scripts: `0` success, `1` error, `2` mistyped command, `3` saved 
 
 - AI review catches many mistakes, not all. Have someone who knows the topic read a lesson before
   learners rely on it.
+- The reviewer can miss numbers that stop matching. One Excel lesson told learners to change a value,
+  then quoted the old total. The reviewer passed it, so it was given a step to rework every number in
+  order. On that same lesson it still missed the slip, 3 times out of 3. It did catch a similar slip
+  while a new version was being written, but one catch does not prove the new step works.
 - The tutor must back each answer with a real quote from the lesson, and code checks the quote. That
   blocks off-topic answers. It cannot prove that every word of the explanation follows from the quote.
-- The reading grade uses the Flesch-Kincaid formula, which only suits English. It is accurate to about
-  one grade, so a lesson may read up to one grade over the limit.
+- The reading grade uses the Flesch-Kincaid formula, which only suits English. It counts sentence and
+  word length, so it cannot tell whether the ideas suit the audience.
 
 ## Tests
 

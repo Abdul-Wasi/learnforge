@@ -28,6 +28,7 @@ class Brief(Strict):
     topic: str = Field(min_length=3, max_length=200)
     audience: str = Field(min_length=3, max_length=300)
     objectives: list[str] = Field(min_length=3, max_length=3)
+    min_reading_grade: int | None = Field(default=None, ge=1, le=18)
     max_reading_grade: int | None = Field(default=None, ge=1, le=18)
 
     @field_validator("objectives")
@@ -38,6 +39,13 @@ class Brief(Strict):
         if len({item.casefold() for item in value}) != 3:
             raise ValueError("the three objectives must be different")
         return value
+
+    @model_validator(mode="after")
+    def _grades_in_order(self):
+        low, high = self.min_reading_grade, self.max_reading_grade
+        if low is not None and high is not None and low > high:
+            raise ValueError("min_reading_grade cannot be above max_reading_grade")
+        return self
 
     def numbered_objectives(self) -> dict[str, str]:
         return dict(zip(OBJECTIVE_IDS, self.objectives))
@@ -145,6 +153,7 @@ class ReviewRecord(Strict):
     round: int
     passed: bool
     measured_grade: float
+    min_reading_grade: int | None = None
     max_reading_grade: int
     objective_checks: list[ObjectiveCheck]
     fixes: list[str]
