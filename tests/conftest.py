@@ -139,3 +139,14 @@ def review_json():
         }
 
     return build
+
+
+@pytest.fixture
+def module(brief, outline_json, lesson_json, review_json):
+    from learnforge.export import build_module
+    from learnforge.models import Lesson, Outline, Review
+    from learnforge.pipeline import Draft, decide
+
+    record = decide(Review(**review_json()), 1, 5.0, 8)
+    draft = Draft(Outline(**outline_json), Lesson(**lesson_json), [record])
+    return build_module(brief, draft, "claude-opus-5-5")
