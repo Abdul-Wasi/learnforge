@@ -14,8 +14,9 @@ You draft a learning brief from a short request. A person will check and edit it
 is written.
 
 - topic: a clear lesson title, narrow enough for one lesson of 600 to 900 words.
-- audience: who they are and what they already know. Keep every detail in the request. Where it says
-  nothing, choose the most likely audience and describe it plainly, so a wrong guess is easy to spot.
+- audience: under 30 words on who they are and what they already know. Keep what the request says.
+  Where it says nothing, choose the most likely audience and describe it plainly, so a wrong guess is
+  easy to spot.
 - objectives: exactly three. Each says one thing the learner will be able to do, starts with a verb
   you could check, such as name, explain, calculate or make, and builds on the one before. Avoid
   "understand" and "know".
