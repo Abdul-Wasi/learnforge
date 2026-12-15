@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "learnforge"
+version = "0.1.0"
+description = "Turn a short learning brief into a reviewed lesson module with audio, a quiz and a tutor."
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.21,<3",
+    "httpx2>=2.0",
+    "markdown-it-py>=3.0",
+    "pydantic>=2.7",
+    "python-dotenv>=1.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+learnforge = "learnforge.cli:main"
+
+[tool.setuptools]
+packages = ["learnforge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
