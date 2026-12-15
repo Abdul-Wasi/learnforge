@@ -1,16 +1,16 @@
-"""The `learnforge` command: create, audio and tutor."""
+"""The `learnforge` command: brief, create, audio and tutor."""
 
 import argparse
 import logging
 import sys
 from pathlib import Path
 
-from . import export
-from .brief import load_brief
+from . import agents, export
+from .brief import check_is_new, load_brief, save_new_brief
 from .claude_code import ClaudeCode
 from .config import Settings, load_settings
 from .costs import CostTracker
-from .errors import LearnForgeError, SpeechError
+from .errors import BriefError, LearnForgeError, SpeechError
 from .llm import CheckedClaude, Claude
 from .log import setup_logging
 from .pipeline import create_lesson
@@ -25,6 +25,22 @@ OK, FAILED, NEEDS_REVIEW = 0, 1, 3
 def connect(settings: Settings, costs: CostTracker) -> CheckedClaude:
     backend = ClaudeCode if settings.claude_backend == "claude-code" else Claude
     return backend(settings, costs)
+
+
+def brief(args, settings: Settings, costs: CostTracker) -> int:
+    request = args.request.strip()
+    if not request:
+        raise BriefError("Say what the lesson is about, for example: learnforge brief \"Excel basics\"")
+    path = Path(args.out) if args.out else Path("briefs") / f"{export.slugify(request)}.yaml"
+    check_is_new(path)
+
+    text = save_new_brief(path, agents.draft_brief(connect(settings, costs), request))
+    print(
+        f"\nDraft saved in {path}\n\n{text}\n"
+        "Nothing has been built yet. Open the file and check the audience and the three\n"
+        f'objectives. When you are happy with it, run:\n  learnforge create "{path}"'
+    )
+    return OK
 
 
 def create(args, settings: Settings, costs: CostTracker) -> int:
@@ -78,6 +94,11 @@ def tutor(args, settings: Settings, costs: CostTracker) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="learnforge", description=__doc__)
     commands = parser.add_subparsers(required=True, metavar="COMMAND")
+
+    cmd = commands.add_parser("brief", help="draft a YAML brief for you to check and edit")
+    cmd.add_argument("request", help='what the lesson is about and who it is for, in "quotes"')
+    cmd.add_argument("--out", help="file to save (default: briefs/<your words>.yaml)")
+    cmd.set_defaults(run=brief, screen_level=logging.INFO)
 
     cmd = commands.add_parser("create", help="turn a YAML brief into a lesson module")
     cmd.add_argument("brief", help="path to the YAML brief")

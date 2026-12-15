@@ -1,4 +1,4 @@
-"""The three agents: planner, writer and reviewer.
+"""The three agents: planner, writer and reviewer. Plus a helper that drafts briefs.
 
 Each is one focused instruction to Claude plus the data it needs. None of them
 decides what happens next; pipeline.py does that.
@@ -8,6 +8,19 @@ import json
 
 from .llm import CheckedClaude
 from .models import Brief, Lesson, Outline, Review
+
+BRIEF_DRAFTER = """\
+You draft a learning brief from a short request. A person will check and edit it before any lesson
+is written.
+
+- topic: a clear lesson title, narrow enough for one lesson of 600 to 900 words.
+- audience: who they are and what they already know. Keep every detail in the request. Where it says
+  nothing, choose the most likely audience and describe it plainly, so a wrong guess is easy to spot.
+- objectives: exactly three. Each says one thing the learner will be able to do, starts with a verb
+  you could check, such as name, explain, calculate or make, and builds on the one before. Avoid
+  "understand" and "know".
+- max_reading_grade: the highest US school grade that is comfortable for this audience.
+"""
 
 PLANNER = """\
 You plan short lessons. Turn the learning brief into an outline of 3 to 6 sections.
@@ -69,6 +82,10 @@ def _brief_text(brief: Brief) -> str:
 
 def _user(text: str) -> list[dict]:
     return [{"role": "user", "content": text}]
+
+
+def draft_brief(claude: CheckedClaude, request: str) -> Brief:
+    return claude.ask("Brief draft", BRIEF_DRAFTER, _user(request), Brief, effort="low")
 
 
 def plan(claude: CheckedClaude, brief: Brief) -> Outline:

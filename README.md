@@ -46,6 +46,7 @@ learnforge tutor output/how-photosynthesis-works
 
 | Command | What it does |
 |---|---|
+| `learnforge brief "REQUEST"` | AI drafts a YAML brief, saves it and stops, so you can check it. Never replaces an existing file. Add `--out FILE` to choose the name |
 | `learnforge create BRIEF` | Builds a module. Add `--no-audio` to skip the MP3, `--force` to replace an existing module, `--out FOLDER` to save elsewhere |
 | `learnforge audio MODULE` | Makes or remakes the MP3 for a saved module |
 | `learnforge tutor MODULE` | Opens the chat tutor. Type `/quiz` to be tested, `/quit` to leave |
@@ -53,6 +54,15 @@ learnforge tutor output/how-photosynthesis-works
 Run commands from the project folder, where `.env` is.
 
 ### The brief
+
+Write it yourself, or let AI draft it and then edit it:
+
+```powershell
+learnforge brief "Excel for adults new to office work"
+```
+
+Always check the draft. The reviewer judges a lesson against its brief, so it cannot tell you that the
+brief itself has the wrong audience or goals.
 
 ```yaml
 topic: How photosynthesis works
@@ -150,5 +160,5 @@ The tests use fake servers. They need no keys, no internet and cost nothing.
 | `models.py` | The shape and rules of all data |
 | `readability.py` | Measures the reading grade |
 | `export.py`, `preview.py` | Write the module folder and the HTML page |
-| `brief.py`, `config.py` | Load the brief and `.env` |
+| `brief.py`, `config.py` | Load and save briefs, load `.env` |
 | `costs.py`, `log.py`, `errors.py` | Prices and totals, logging, error messages |
