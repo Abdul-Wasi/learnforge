@@ -17,6 +17,7 @@ class Settings:
     # repr=False keeps keys out of logs and stack traces.
     anthropic_api_key: str = field(default="", repr=False)
     elevenlabs_api_key: str = field(default="", repr=False)
+    claude_backend: str = "api"
     anthropic_model: str = "claude-opus-5-5"
     anthropic_base_url: str = "https://api.anthropic.com"
     elevenlabs_base_url: str = "https://api.elevenlabs.io"
@@ -46,6 +47,8 @@ def load_settings(path: str | Path = ".env") -> Settings:
         for name in Settings.__dataclass_fields__
         if (raw.get(name.upper()) or "").strip()
     }
+    if values.get("claude_backend", "api") not in ("api", "claude-code"):
+        raise ConfigError("CLAUDE_BACKEND in .env must be api or claude-code.")
     if "max_retries" in values:
         try:
             values["max_retries"] = int(values["max_retries"])

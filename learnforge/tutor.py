@@ -12,7 +12,7 @@ from typing import Callable, Literal
 from pydantic import Field
 
 from .errors import AgentError
-from .llm import Claude
+from .llm import CheckedClaude
 from .models import Module, Strict
 
 log = logging.getLogger(__name__)
@@ -73,7 +73,7 @@ def quote_is_real(quote: str, source: str) -> bool:
 
 
 class Tutor:
-    def __init__(self, claude: Claude, module: Module):
+    def __init__(self, claude: CheckedClaude, module: Module):
         self.claude = claude
         self.source = tutor_source(module)
         self.system = SYSTEM.format(audience=module.brief.audience, lesson=self.source)
@@ -134,7 +134,7 @@ def run_quiz(module: Module, read: Callable[[str], str], say: Callable[[str], No
 
 
 def chat(
-    claude: Claude,
+    claude: CheckedClaude,
     module: Module,
     read: Callable[[str], str],
     say: Callable[[str], None],

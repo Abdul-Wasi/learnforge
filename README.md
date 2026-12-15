@@ -11,8 +11,8 @@ brief.yaml → Planner → Writer → Reviewer → module folder → MP3 → HTM
 
 ## Set up
 
-You need Python 3.10 or newer, an [Anthropic API key](https://platform.claude.com/) and an
-[ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys). In PowerShell:
+You need Python 3.10 or newer, an [ElevenLabs API key](https://elevenlabs.io/app/settings/api-keys)
+and one way to reach Claude (see below). In PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -23,7 +23,19 @@ Copy-Item .env.example .env
 
 On macOS or Linux, activate with `source .venv/bin/activate` and copy with `cp`.
 
-Open `.env` and paste in your two keys. LearnForge reads keys from this file only, and git ignores it.
+Open `.env` and paste in your keys. LearnForge reads keys from this file only, and git ignores it.
+
+### Two ways to reach Claude
+
+| `CLAUDE_BACKEND` | Uses | Needs |
+|---|---|---|
+| `api` (default) | Paid API credit, separate from any Claude plan | [`ANTHROPIC_API_KEY`](https://platform.claude.com/) with credit |
+| `claude-code` | Your own Claude Pro or Max plan's usage limits | [Claude Code](https://code.claude.com/docs) installed and signed in with that plan. Run `claude` once to sign in |
+
+`claude-code` is for personal use on your own computer. Anthropic does not allow a product to run other
+people's requests through a plan login, so use `api` for anything you share or host. LearnForge checks
+that Claude Code is signed in with a plan and never passes it an API key. If you have turned on paid
+extra usage in your Claude account, going over your plan's limits can still cost money.
 
 ## Use
 
@@ -80,6 +92,8 @@ real figures and saves them in `run_report.json`.
 | **Worst normal case (2 revisions)** | | **about 6–9 min** | **about $0.68** |
 | Tutor, per message | 2,500 in (mostly cached), 300 out | 4–6 s | $0.01–0.02 |
 
+With `CLAUDE_BACKEND=claude-code` the Claude steps show as $0 because they use your plan.
+
 Rate-limit waits add time. An answer that breaks the data rules is asked for again, which adds one
 more call. ElevenLabs plans with included credits may cost less. To spend less on Claude, set
 `ANTHROPIC_MODEL=claude-sonnet-5-5` in `.env`; it costs half as much per token.
@@ -125,7 +139,8 @@ The tests use fake servers. They need no keys, no internet and cost nothing.
 | `cli.py` | The commands you type |
 | `pipeline.py` | Runs the agents in order and decides pass or fail |
 | `agents.py` | Instructions for the planner, writer and reviewer |
-| `llm.py` | Talks to Claude |
+| `llm.py` | Talks to Claude through the API and checks every answer |
+| `claude_code.py` | Talks to Claude through Claude Code, using your plan |
 | `speech.py` | Talks to ElevenLabs |
 | `tutor.py` | Chat tutor and quiz |
 | `models.py` | The shape and rules of all data |

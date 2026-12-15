@@ -4,7 +4,7 @@ import logging
 from dataclasses import dataclass
 
 from . import agents
-from .llm import Claude
+from .llm import CheckedClaude
 from .models import Brief, Lesson, Outline, Review, ReviewRecord
 from .readability import grade_level
 
@@ -59,7 +59,7 @@ def decide(review: Review, round_number: int, measured: float, limit: int) -> Re
     )
 
 
-def create_lesson(claude: Claude, brief: Brief) -> Draft:
+def create_lesson(claude: CheckedClaude, brief: Brief) -> Draft:
     log.info("Planning the lesson: %s", brief.topic)
     outline = agents.plan(claude, brief)
     limit = outline.max_reading_grade

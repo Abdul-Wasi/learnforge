@@ -7,10 +7,11 @@ from pathlib import Path
 
 from . import export
 from .brief import load_brief
+from .claude_code import ClaudeCode
 from .config import Settings, load_settings
 from .costs import CostTracker
 from .errors import LearnForgeError, SpeechError
-from .llm import Claude
+from .llm import CheckedClaude, Claude
 from .log import setup_logging
 from .pipeline import create_lesson
 from .speech import make_mp3
@@ -21,12 +22,17 @@ log = logging.getLogger(__name__)
 OK, FAILED, NEEDS_REVIEW = 0, 1, 3
 
 
+def connect(settings: Settings, costs: CostTracker) -> CheckedClaude:
+    backend = ClaudeCode if settings.claude_backend == "claude-code" else Claude
+    return backend(settings, costs)
+
+
 def create(args, settings: Settings, costs: CostTracker) -> int:
     # Check everything that can be checked for free before spending anything.
     brief = load_brief(args.brief)
     if not args.no_audio:
-        settings.require("anthropic_api_key", "elevenlabs_api_key")
-    claude = Claude(settings, costs)
+        settings.require("elevenlabs_api_key")
+    claude = connect(settings, costs)
     folder = export.choose_folder(args.out, brief, args.force)
 
     draft = create_lesson(claude, brief)
@@ -64,7 +70,8 @@ def audio(args, settings: Settings, costs: CostTracker) -> int:
 
 
 def tutor(args, settings: Settings, costs: CostTracker) -> int:
-    chat(Claude(settings, costs), export.load_module(args.module), input, print)
+    module = export.load_module(args.module)
+    chat(connect(settings, costs), module, input, print)
     return OK
 
 

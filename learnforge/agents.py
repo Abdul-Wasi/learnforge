@@ -6,7 +6,7 @@ decides what happens next; pipeline.py does that.
 
 import json
 
-from .llm import Claude
+from .llm import CheckedClaude
 from .models import Brief, Lesson, Outline, Review
 
 PLANNER = """\
@@ -71,7 +71,7 @@ def _user(text: str) -> list[dict]:
     return [{"role": "user", "content": text}]
 
 
-def plan(claude: Claude, brief: Brief) -> Outline:
+def plan(claude: CheckedClaude, brief: Brief) -> Outline:
     outline = claude.ask("Planner", PLANNER, _user(_brief_text(brief)), Outline, effort="medium")
     if brief.max_reading_grade is not None:
         outline.max_reading_grade = brief.max_reading_grade
@@ -79,7 +79,7 @@ def plan(claude: Claude, brief: Brief) -> Outline:
 
 
 def write(
-    claude: Claude,
+    claude: CheckedClaude,
     brief: Brief,
     outline: Outline,
     draft: Lesson | None = None,
@@ -102,7 +102,7 @@ def write(
 
 
 def review(
-    claude: Claude, brief: Brief, lesson: Lesson, measured_grade: float, max_grade: int
+    claude: CheckedClaude, brief: Brief, lesson: Lesson, measured_grade: float, max_grade: int
 ) -> Review:
     prompt = (
         f"{_brief_text(brief)}\n\n"

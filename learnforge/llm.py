@@ -1,4 +1,4 @@
-"""The only file that talks to Claude.
+"""Talks to Claude through the Anthropic API, and checks every answer.
 
 Network retries belong to the Anthropic SDK: it retries rate limits (429),
 overloads, server errors and dropped connections, and waits as long as the
@@ -28,18 +28,12 @@ REQUEST_TIMEOUT_SECONDS = 600
 ANSWER_ATTEMPTS = 2
 
 
-class Claude:
-    def __init__(self, settings: Settings, costs: CostTracker, http_client=None):
-        settings.require("anthropic_api_key")
+class CheckedClaude:
+    """Asks for an answer and checks it. Subclasses supply `_send`, the way to reach Claude."""
+
+    def __init__(self, settings: Settings, costs: CostTracker):
         self.model = settings.anthropic_model
         self.costs = costs
-        self._client = anthropic.Anthropic(
-            api_key=settings.anthropic_api_key,
-            base_url=settings.anthropic_base_url,
-            max_retries=settings.max_retries,
-            timeout=REQUEST_TIMEOUT_SECONDS,
-            http_client=http_client,
-        )
 
     def ask(
         self, step: str, system: str, messages: list[dict], answer_type: type[T], effort: str
@@ -64,6 +58,24 @@ class Claude:
                     },
                 ]
         raise AgentError(f"{step}: Claude's answer still broke the rules: {problems}")
+
+    def _send(self, step, system, messages, answer_type, effort) -> str:
+        raise NotImplementedError
+
+
+class Claude(CheckedClaude):
+    """Claude through the Anthropic API, paid for with API credit."""
+
+    def __init__(self, settings: Settings, costs: CostTracker, http_client=None):
+        super().__init__(settings, costs)
+        settings.require("anthropic_api_key")
+        self._client = anthropic.Anthropic(
+            api_key=settings.anthropic_api_key,
+            base_url=settings.anthropic_base_url,
+            max_retries=settings.max_retries,
+            timeout=REQUEST_TIMEOUT_SECONDS,
+            http_client=http_client,
+        )
 
     def _send(self, step, system, messages, answer_type, effort) -> str:
         started = time.monotonic()
@@ -96,6 +108,11 @@ class Claude:
                 f"{step}: still rate limited after all retries. Wait a few minutes and try again."
             ) from err
         except anthropic.APIStatusError as err:
+            if "credit balance" in err.message:
+                raise AgentError(
+                    "Your Anthropic API account has no credit. Either buy some, or use your Claude "
+                    "Pro or Max plan: set CLAUDE_BACKEND=claude-code in .env (see README)."
+                ) from err
             raise AgentError(f"{step}: Anthropic error {err.status_code}: {err.message}") from err
         except anthropic.APIConnectionError as err:
             raise AgentError(f"{step}: could not reach Anthropic. Check your connection.") from err
